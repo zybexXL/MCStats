@@ -17,7 +17,7 @@ namespace ZStats
         static List<MCFile> files = new List<MCFile>();
 
         static readonly Version RequiredVersion = new Version(28, 0, 93);
-        static readonly Version ZStatsVersion = new Version(1, 2, 1);
+        static readonly Version ZStatsVersion = new Version(1, 2, 2);
 
         static void Main(string[] args)
         {
@@ -197,9 +197,11 @@ namespace ZStats
 
                 files = JsonSerializer.Deserialize<MCFile[]>(data)?.ToList();
             }
-            catch 
+            catch (Exception ex)
             {
-                Console.WriteLine("  Failed to understand MCWS response!");
+                var log = Path.Combine(Path.GetTempPath(), "ZStats_error.log");
+                Console.WriteLine($"  Failed to understand MCWS response!\n\nException:\n{ex}\n\nDebug file: {log}");
+                File.WriteAllText(log, $"ZStats version: {ZStatsVersion}\nMC version: {mc.mcVersion}\nRequest: {mc.lastURL}\nStatus: {mc.status}\nException: {mc.lastException}\nResponse:\n{mc.lastResponse}");
                 return false;
             }
             Console.WriteLine($"  {files.Count} files read");

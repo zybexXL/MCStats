@@ -16,8 +16,12 @@ namespace ZStats
 
         HttpClient http;
         bool debug = false;
-        
+
+        public string mcVersion { get; private set; }
         public int status { get; private set; }
+        public string lastURL { get; private set; }
+        public string lastResponse { get; private set; }
+        public Exception lastException { get; private set; }
 
         public MCWS(string server, string username, string password, bool verbose = false)
         {
@@ -50,6 +54,10 @@ namespace ZStats
             answer = null;
             try
             {
+                status = 0;
+                lastURL = url;
+                lastResponse = "";
+                lastException = null;
                 string debugstr = url;
                 if (debugstr.Length > 75) debugstr = debugstr.Substring(0, 75) + "(...)";
                 if (debug && printDebug) Console.WriteLine($"  -> MCWS call: {debugstr}");
@@ -57,6 +65,7 @@ namespace ZStats
                 using (HttpResponseMessage response = http.GetAsync(url).Result)
                 {
                     answer = response.Content.ReadAsStringAsync().Result;
+                    lastResponse = answer;
 
                     debugstr = answer != null && answer.Length < 75 ? $"'{answer.Replace('\r', '.').Replace('\n', '.')}'" : $"{answer.Length} bytes";
                     if (debug && printDebug) Console.WriteLine($"  <- MCWS says: {response.StatusCode}, {debugstr}");
@@ -67,6 +76,7 @@ namespace ZStats
             }
             catch (Exception ex)
             {
+                lastException = ex;
                 if (debug)
                     Console.WriteLine($"  HTTP Exception: {ex.Message} :: {ex.InnerException?.Message}");
             }
@@ -86,9 +96,11 @@ namespace ZStats
             props.TryGetValue("ProgramName", out appName);
             props.TryGetValue("Platform", out platform);
             props.TryGetValue("FriendlyName", out servername);
-            if (props.TryGetValue("ProgramVersion", out string ver)) version = Version.Parse(ver);
-            else return false;
+            if (!props.TryGetValue("ProgramVersion", out string ver))
+                return false;
             
+            version = Version.Parse(ver);
+            mcVersion = ver;
             return true;
         }
 

@@ -158,7 +158,7 @@ namespace ZStats
 
                     else if (section == "jriver")
                     {
-                        ok = Regex.IsMatch(key, "^(mcserver|mcuser|mcpass|mcfilter|updatestats|inferprehistory|prehistoryfield|updateplaylists|runexpressions|createfields|HistoryFormat|historyfield|historyseparator|seriesseparator|weekstart|midnightoffset)$", RegexOptions.IgnoreCase);
+                        ok = Regex.IsMatch(key, "^(verbose|mcserver|mcuser|mcpass|mcfilter|updatestats|inferprehistory|prehistoryfield|updateplaylists|runexpressions|createfields|HistoryFormat|historyfield|historyseparator|seriesseparator|weekstart|midnightoffset)$", RegexOptions.IgnoreCase);
                         props[key.ToLower()] = value;
                         //if (key == "weekstart" && config.weekStart < 0)
                         //    ok = false;
